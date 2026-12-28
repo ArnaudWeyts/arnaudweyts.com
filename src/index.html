@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Arnaud Weyts' personal website." />
     <title>Arnaud Weyts</title>
+    <link rel="icon" href="./favicon.ico" sizes="32x32" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link
       rel="preload"
       href="./assets/fonts/Sono-VariableFont_MONO,wght.ttf"
@@ -13,25 +16,63 @@
       crossorigin
     />
     <link rel="stylesheet" href="./styles.css" />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <link rel="modulepreload" href="./solar-system.js" />
+    <script type="module">
+      try {
+        // A static import that fails to load would skip the catch block
+        const { mountSolarSystem } = await import("./solar-system.js");
+        mountSolarSystem({
+          canvas: document.querySelector(".solar-system-canvas"),
+          earthTarget: document.querySelector(".earth-target"),
+          nameTag: document.querySelector(".name-tag"),
+          nameButton: document.querySelector(".name-tag-button"),
+          profile: document.querySelector(".profile"),
+          backButton: document.querySelector(".profile-back"),
+          mapPanel: document.querySelector(".map-panel"),
+          timeControls: document.querySelector(".time-controls"),
+        });
+      } catch (error) {
+        // Without the map there is no way to open the profile, so show the plain page
+        document.documentElement.classList.remove("js");
+        console.error(error);
+      }
+    </script>
   </head>
   <body class="body">
-    <main class="intro">
-      <h1 class="title">Hi, I'm <em class="name">Arnaud Weyts</em>.</h1>
+    <figure class="solar-system" aria-label="Map of the solar system showing today's planet positions">
+      <canvas class="solar-system-canvas"></canvas>
+    </figure>
+    <span class="earth-target" aria-hidden="true"></span>
+    <h1 class="name-tag">
+      <button type="button" class="name-tag-button" aria-controls="profile" aria-expanded="false">
+        Arnaud Weyts
+      </button>
+    </h1>
+    <div class="map-panel">
+      <div class="time-controls" role="group" aria-label="Time controls">
+        <button type="button" class="time-button" data-time="slower" aria-label="Slower or rewind">«</button>
+        <button type="button" class="time-button" data-time="pause" aria-label="Pause">❚❚</button>
+        <button type="button" class="time-button" data-time="faster" aria-label="Faster">»</button>
+        <output class="time-speed"></output>
+        <input type="date" class="time-date" min="1800-01-01" max="2049-12-31" aria-label="Date shown" />
+        <button type="button" class="time-button" data-time="reset">Now</button>
+      </div>
+      <p class="scale-note">True directions, sizes and distances not to scale</p>
+    </div>
+    <main class="profile" id="profile" tabindex="-1">
+      <p class="profile-title">Hi, I'm <em class="profile-name">Arnaud Weyts</em>.</p>
       <p>
-        Based in Brussels, Belgium. Currently
-        a lead platform engineer at
+        Based in Brussels, Belgium. Currently a lead platform engineer at
         <a href="https://mylighthouse.com" class="link">Lighthouse</a>.
       </p>
+      <ul class="profile-links">
+        <li><a href="https://github.com/ArnaudWeyts" class="link">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/arnaudweyts/" class="link">LinkedIn</a></li>
+      </ul>
+      <button type="button" class="profile-back">← Back to the solar system</button>
     </main>
-    <ul class="links">
-      <li>
-        <a href="https://github.com/ArnaudWeyts" class="button-link">GitHub</a>
-      </li>
-      <li>
-        <a href="https://www.linkedin.com/in/arnaudweyts/" class="button-link"
-          >LinkedIn</a
-        >
-      </li>
-    </ul>
   </body>
 </html>

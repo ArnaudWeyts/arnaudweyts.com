@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .letter { fill: none; stroke: #323232; stroke-linecap: round; }
+    .sun { fill: #e0a63a; }
+    .planet { fill: #5fa35c; }
+    @media (prefers-color-scheme: dark) {
+      .letter { stroke: #fff; }
+      .sun { fill: #f0c060; }
+      .planet { fill: #7bb878; }
+    }
+  </style>
+  <circle class="letter" stroke-width="5.5" cx="27" cy="36" r="20" />
+  <circle class="sun" cx="27" cy="36" r="7.5" />
+  <circle class="planet" cx="12" cy="22" r="9" />
+  <path class="letter" stroke-width="10" d="M51 15C50 28 50 42 52 54" />
+</svg>

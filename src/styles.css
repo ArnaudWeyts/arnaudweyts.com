@@ -6,11 +6,27 @@ html {
 
 :root {
   --color-rgb-primary: 123, 184, 120;
-  --color-rgb-primary-light: 98, 239, 255;
-  --color-rgb-primary-dark: 0, 104, 122;
   --color-rgb-white: 255, 255, 255;
-  --color-rgb-black: 0, 0, 0;
   --color-rgb-black-light: 50, 50, 50;
+  --color-text: rgb(var(--color-rgb-black-light));
+  --color-bg: rgb(var(--color-rgb-white));
+  --solar-orbit: rgba(0, 0, 0, 0.1);
+  --solar-label: rgba(0, 0, 0, 0.45);
+  --solar-ocean: rgb(222, 237, 221);
+  --solar-moon: rgb(208, 208, 208);
+  --solar-night: rgba(var(--color-rgb-black-light), 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-text: rgb(var(--color-rgb-white));
+    --color-bg: rgb(var(--color-rgb-black-light));
+    --solar-orbit: rgba(255, 255, 255, 0.12);
+    --solar-label: rgba(255, 255, 255, 0.5);
+    --solar-ocean: rgb(72, 90, 71);
+    --solar-moon: rgb(176, 176, 176);
+    --solar-night: rgba(20, 20, 20, 0.55);
+  }
 }
 
 @font-face {
@@ -21,70 +37,290 @@ html {
 
 .body {
   min-height: 100%;
-  min-width: 100%;
   margin: 0;
-  color: rgb(var(--color-rgb-black-light));
+  padding: 5rem;
+  box-sizing: border-box;
+  color: var(--color-text);
+  background: var(--color-bg);
+  font-family: "Roboto Slab";
+  font-size: 1.6rem;
+}
+
+.js .body {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Solar system canvas */
+
+.solar-system {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.solar-system-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Time controls and the note on what the map distorts */
+
+.map-panel {
+  display: none;
+}
+
+.js .map-panel {
+  position: fixed;
+  left: 1.6rem;
+  bottom: 1.2rem;
+  z-index: 1;
+  display: block;
+}
+
+.scale-note {
+  margin: 0.8rem 0 0;
+  font-size: 1.1rem;
+  color: var(--solar-label);
+}
+
+.time-controls {
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  padding: 5em;
+  gap: 0.6rem;
+  font-size: 1.2rem;
+}
+
+.time-button,
+.time-date {
   box-sizing: border-box;
-  font-family: "Roboto Slab";
+  height: 2.8rem;
+  min-width: 2.8rem;
+  padding: 0 0.8rem;
+  font: inherit;
+  color: inherit;
+  background: var(--color-bg);
+  border: 1px solid var(--solar-orbit);
+  border-radius: 999px;
 }
 
-.intro {
-  max-width: 60%;
-  font-size: 1.6em;
+.time-date {
+  color-scheme: light dark;
 }
 
-.intro .name {
-  font-size: 3em;
-  font-style: normal;
+.time-button {
+  cursor: pointer;
 }
 
-.intro .title {
-  font-size: 1em;
+.time-button:hover:not(:disabled) {
+  border-color: rgb(var(--color-rgb-primary));
+}
+
+.time-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.time-speed {
+  flex: none;
+  width: 7.5rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* The profile fills the bottom of narrow screens */
+@media (max-width: 799px) and (min-height: 501px), (max-width: 799px) and (max-aspect-ratio: 3/2) {
+  .js .map-panel {
+    top: 1.2rem;
+    right: 1.6rem;
+    bottom: auto;
+    text-align: center;
+  }
+
+  .time-controls {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+}
+
+/* Landscape screens without room below the map: a column beside it */
+@media (max-height: 500px) and (min-aspect-ratio: 3/2), (min-width: 800px) and (max-width: 1100px) and (min-aspect-ratio: 5/4) {
+  .js .map-panel {
+    width: 12.4rem;
+  }
+
+  .time-controls {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .time-speed,
+  .time-date,
+  .time-button[data-time="reset"] {
+    width: 100%;
+  }
+
+  .scale-note {
+    text-align: center;
+  }
+}
+
+/* Clickable area over the Earth drawn on the canvas */
+
+.earth-target {
+  display: none;
+}
+
+.js .earth-target {
+  position: fixed;
+  top: -2.2rem;
+  left: -2.2rem;
+  display: block;
+  width: 4.4rem;
+  height: 4.4rem;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Name tag pointing at Earth */
+
+.name-tag {
+  margin: 0 0 2rem;
+  font-size: 1.6rem;
   font-weight: normal;
 }
 
-.links {
-  max-width: 40%;
+.js .name-tag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  margin: 0;
+}
+
+.name-tag-button {
+  font: inherit;
+  color: inherit;
+  background: var(--color-bg);
+  border: 1px solid rgb(var(--color-rgb-primary));
+  border-radius: 999px;
+  padding: 0.6rem 1.4rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.name-tag-button:hover {
+  background: rgba(var(--color-rgb-primary), 0.25);
+}
+
+.name-tag-button:focus-visible,
+.time-button:focus-visible,
+.time-date:focus-visible,
+.profile-back:focus-visible {
+  outline: 2px solid rgb(var(--color-rgb-primary));
+  outline-offset: 3px;
+}
+
+/* Profile, shown once zoomed in on Earth */
+
+.profile {
+  max-width: 56rem;
+  line-height: 1.6;
+}
+
+.profile:focus {
+  outline: none;
+}
+
+.profile-title {
+  margin: 0 0 1.6rem;
+  line-height: 1.2;
+}
+
+.profile-name {
+  font-size: 4.8rem;
+  font-style: normal;
+}
+
+.profile-links {
+  display: flex;
+  gap: 2.4rem;
+  margin: 2.4rem 0;
+  padding: 0;
   list-style: none;
-  padding: 1em;
-  display: grid;
-  grid-gap: 2em;
-  grid-template-columns: 1fr 1fr 1fr;
+  font-size: 1.8rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  .body {
-    color: rgb(var(--color-rgb-white));
-    background: rgb(var(--color-rgb-black-light));
+.profile-back {
+  display: none;
+  padding: 0;
+  font: inherit;
+  font-size: 1.3rem;
+  color: var(--solar-label);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.profile-back:hover {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.js .profile-back {
+  display: inline;
+}
+
+.js .profile {
+  position: fixed;
+  top: 50%;
+  left: 58%;
+  right: 6vw;
+  max-height: calc(100% - 3.2rem);
+  overflow-y: auto;
+  transform: translateY(-50%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.js .is-zoomed .profile {
+  opacity: 1;
+  visibility: visible;
+  /* Visible before the zoom ends, because a hidden profile can't receive focus */
+  --profile-delay: calc(var(--zoom-duration, 1400ms) * 0.7);
+  transition: opacity 0.6s ease var(--profile-delay), visibility 0s linear var(--profile-delay);
+}
+
+@media (max-width: 799px) and (min-height: 501px), (max-width: 799px) and (max-aspect-ratio: 3/2) {
+  .js .profile {
+    top: 52%;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-height: none;
+    transform: none;
+  }
+
+  .profile-name {
+    font-size: 3.2rem;
   }
 }
 
-@media (max-width: 1060px) {
-  .body {
-    flex-direction: column;
-  }
-
-  .intro {
-    max-width: initial;
-  }
-
-  .links {
-    max-width: initial;
+@media (max-height: 500px) {
+  .profile-name {
+    font-size: 3.2rem;
   }
 }
 
-@media (max-width: 600px) {
-  .intro .name {
-    font-size: 2em;
-  }
-
-  .links {
-    grid-template-columns: none;
-    grid-template-rows: 1fr 1fr 1fr;
+@media (prefers-reduced-motion: reduce) {
+  .js .profile,
+  .js .is-zoomed .profile {
+    transition: none;
   }
 }
 
@@ -97,42 +333,4 @@ html {
 
 .link:hover {
   text-decoration: underline;
-}
-
-.button-link {
-  color: rgb(var(--color-rgb-black));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  font-size: 1.6em;
-  padding: 1em;
-  border-radius: 4px;
-  background-color: rgb(var(--color-rgb-primary));
-  height: 0.5em;
-  line-height: 0.5em;
-  transition: background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: rgba(0, 0, 0, 0.05) 0px 1px 2px 0px;
-}
-
-.button-link:hover {
-  background-color: rgba(var(--color-rgb-primary), 0.5);
-}
-
-@media (prefers-color-scheme: dark) {
-  .button-link {
-    overflow: hidden;
-    position: relative;
-  }
-
-  .button-link::after {
-    content: "";
-    height: 100%;
-    width: 100%;
-    position: absolute;
-    top: 0;
-    left: 0;
-    background-color: rgb(var(--color-rgb-white));
-    z-index: -1;
-  }
 }
